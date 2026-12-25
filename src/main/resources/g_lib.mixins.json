@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.peapod.gravitylib.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "gravity.EntityGravityMixin",
+    "gravity.LivingGravityMixin",
+    "gravity.FallingBlockGravityMixin",
+    "gravity.TntMinecartGravityMixin",
+    "zero.PlayerFlightMixin",
+    "zero.ServerMovementMixin"
+  ],
+  "client": [
+    "options.OptionsMixin",
+    "options.MouseSettingsMixin",
+    "zero.ClientTurnMixin",
+    "zero.ClientTeleportMixin",
+    "zero.CameraMixin",
+    "zero.ScreenEffectMixin",
+    "zero.PlayerRendererMixin",
+    "zero.HumanoidModelMixin"
+  ],
+  "injectors": {"defaultRequire": 1}
+}

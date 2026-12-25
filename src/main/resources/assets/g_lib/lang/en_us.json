@@ -1,0 +1,22 @@
+{
+  "g.lib.option.category": "Gravity LIB",
+  "options.invertMouseZ": "Invert Mouse-Z",
+  "options.invertMouseZInTPF": "Invert Mouse-Z In Third-Person Front",
+  "g.lib.option.camera.rotate": "Camera Rotate",
+  "g.lib.option.z.lock": "Z-Lock",
+  "g.lib.command.set.gravity": "%s's Gravity Now Setting In %s",
+  "g.lib.command.set.zero": "%s's Zero Gravity Control Now Is %s",
+  "g.lib.command.enabled": "Enable",
+  "g.lib.command.disabled": "Disable",
+  "g.lib.command.reset": "%s's Gravity Now Is Reset",
+  "g.lib.command.all.reset": "All Dimension Gravity Now Is Reset",
+  "g.lib.command.reload": "Reloading...",
+  "g.lib.command.done": "Done",
+  "g.lib.warning.text.confirm": "Already Aware And Confirmed",
+  "g.lib.warning.text.reminding": "Stop Reminding",
+  "g.lib.warning.text.main.t1": "Gravity Lib Uses Mixin To Implement Some Of Its Features Which Is Somewhat Invasive",
+  "g.lib.warning.text.main.t2": "This May Conflict With Mods That Use Mixin To Modify",
+  "g.lib.warning.text.main.t3": "Causing Some Functions To Be Affected Or Even Crashed",
+  "g.lib.warning.text.main.t4": "This Mod Cannot Guarantee Compatibility With Other Mod",
+  "g.lib.warning.text.main.t5": "If You Encounter Any Issues Please Take Issue On GitHub"
+}

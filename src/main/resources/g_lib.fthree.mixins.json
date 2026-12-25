@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.peapod.gravitylib.fthree",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SpeedDebugMixin"],
+  "injectors": {"defaultRequire": 1}
+}

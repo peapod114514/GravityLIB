@@ -1,0 +1,22 @@
+{
+  "g.lib.option.category": "Gravity LIB",
+  "options.invertMouseZ": "Z轴锁定反转",
+  "options.invertMouseZInTPF": "第三人称正面Z轴锁定反转",
+  "g.lib.option.camera.rotate": "摄像机旋转",
+  "g.lib.option.z.lock": "Z轴锁定",
+  "g.lib.command.set.gravity": "%s的重力倍率已被调整至%s",
+  "g.lib.command.set.zero": "%s的无重力操控模式已%s",
+  "g.lib.command.enabled": "启用",
+  "g.lib.command.disabled": "禁用",
+  "g.lib.command.reset": "%s的重力已重置",
+  "g.lib.command.all.reset": "所有维度的重力已重置",
+  "g.lib.command.reload": "加载中...",
+  "g.lib.command.done": "完成",
+  "g.lib.warning.text.confirm": "我已知晓并确定",
+  "g.lib.warning.text.reminding": "不再提醒",
+  "g.lib.warning.text.main.t1": "Gravity Lib模组使用了Mixin来实现部分功能 具有一定侵入性",
+  "g.lib.warning.text.main.t2": "这可能会与使用Mixin修改相同类的模组产生冲突",
+  "g.lib.warning.text.main.t3": "导致部分功能影响 甚至导致崩溃",
+  "g.lib.warning.text.main.t4": "本模组无法保证对其他模组的兼容性",
+  "g.lib.warning.text.main.t5": "如果遭遇问题 请前往GitHub汇报Issue"
+}

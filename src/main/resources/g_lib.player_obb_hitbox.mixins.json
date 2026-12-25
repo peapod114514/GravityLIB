@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.peapod.gravitylib.zero.player_obb_hitbox.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PlayerCollisionMixin"],
+  "client": ["HitboxRendererMixin", "ClientCollisionMixin"],
+  "injectors": {"defaultRequire": 1}
+}

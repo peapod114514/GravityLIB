@@ -1,0 +1,5 @@
+{
+  "warning": {
+    "sounds": [{"name": "g_lib:warning/warning", "stream": false}]
+  }
+}
