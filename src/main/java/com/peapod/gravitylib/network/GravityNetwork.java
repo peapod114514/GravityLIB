@@ -24,13 +24,13 @@ public final class GravityNetwork {
         }, b->{int n=b.readVarInt(); if(n<0||n>65536) throw new IllegalArgumentException("Invalid config count"); Map<ResourceLocation,DataStorage.Settings> m=new HashMap<>(); for(int i=0;i<n;i++)m.put(b.readResourceLocation(),new DataStorage.Settings(b.readDouble(),b.readBoolean())); return new Config(m);});
         public Type<Config> type(){return TYPE;}
     }
-    public record Input(ResourceLocation dimension, int sequence, int keys, float x, float y, float z, float w, float headYaw, float headPitch) implements CustomPacketPayload {
+    public record Input(ResourceLocation dimension, int sequence, int keys, float x, float y, float z, float w, float headYaw, float headPitch, float yawInput) implements CustomPacketPayload {
         public static final Type<Input> TYPE = new Type<>(id("input"));
         public static final StreamCodec<FriendlyByteBuf, Input> CODEC = StreamCodec.of((b, p) -> {
             b.writeResourceLocation(p.dimension); b.writeVarInt(p.sequence); b.writeByte(p.keys);
             b.writeFloat(p.x); b.writeFloat(p.y); b.writeFloat(p.z); b.writeFloat(p.w);
-            b.writeFloat(p.headYaw); b.writeFloat(p.headPitch);
-        }, b -> new Input(b.readResourceLocation(), b.readVarInt(), b.readUnsignedByte(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()));
+            b.writeFloat(p.headYaw); b.writeFloat(p.headPitch); b.writeFloat(p.yawInput);
+        }, b -> new Input(b.readResourceLocation(), b.readVarInt(), b.readUnsignedByte(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()));
         public Type<Input> type() { return TYPE; }
     }
     public record Pose(int entity, int sequence, float x, float y, float z, float w, float headYaw, float headPitch, Vec3 position, Vec3 momentum) implements CustomPacketPayload {
@@ -44,7 +44,7 @@ public final class GravityNetwork {
         public Type<Pose> type() { return TYPE; }
     }
     public static void register(RegisterPayloadHandlersEvent e){
-        var r = e.registrar("4");
+        var r = e.registrar("5");
         r.playToClient(Config.TYPE, Config.CODEC, (p, c) -> DataStorage.replaceClient(p.settings));
         r.playToServer(Input.TYPE, Input.CODEC, (p, c) -> {
             if (!(c.player() instanceof ServerPlayer player) || !FlightState.active(player)
@@ -52,8 +52,9 @@ public final class GravityNetwork {
             Quaternionf q = new Quaternionf(p.x, p.y, p.z, p.w);
             float norm = q.lengthSquared();
             if (Float.isFinite(norm) && norm > .5f && norm < 1.5f
-                && Math.abs(p.headYaw) <= 90 && Math.abs(p.headPitch) <= 90) {
-                FlightState.of(player).enqueue(p.sequence, p.keys & 63, q.normalize(), p.headYaw, p.headPitch);
+                && Math.abs(p.headYaw) <= 90 && Math.abs(p.headPitch) <= 90
+                && Math.abs(p.yawInput) <= (float)(2 * Math.PI)) {
+                FlightState.of(player).enqueue(p.sequence, p.keys & 63, q.normalize(), p.headYaw, p.headPitch, p.yawInput);
             }
         });
         r.playToClient(Pose.TYPE, Pose.CODEC, (p, c) -> {
@@ -71,7 +72,8 @@ public final class GravityNetwork {
     public static void syncAll(MinecraftServer server){server.getPlayerList().getPlayers().forEach(GravityNetwork::sync);}
     public static void sendInput(Player p, FlightState.Frame frame) {
         Quaternionf q = frame.rotation();
-        PacketDistributor.sendToServer(new Input(p.level().dimension().location(), frame.sequence(), frame.keys(), q.x, q.y, q.z, q.w, frame.headYaw(), frame.headPitch()));
+        PacketDistributor.sendToServer(new Input(p.level().dimension().location(), frame.sequence(), frame.keys(),
+            q.x, q.y, q.z, q.w, frame.headYaw(), frame.headPitch(), frame.yawInput()));
     }
     public static void sendPose(ServerPlayer p, int sequence) {
         FlightState state = FlightState.of(p);

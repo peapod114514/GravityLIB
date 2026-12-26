@@ -36,12 +36,7 @@ public abstract class PlayerFlightMixin implements FlightAccess {
         if (player instanceof ServerPlayer) {
             frame = state.pollFrame();
             if (frame == null) return;
-            if (state.canRotate(player, frame.rotation())) {
-                state.acceptRotation(player, frame.rotation());
-            } else {
-                frame = new FlightState.Frame(frame.sequence(), frame.keys(),
-                    new org.joml.Quaternionf(state.orientation(player)), frame.headYaw(), frame.headPitch());
-            }
+            state.acceptFrameRotation(player, frame);
             state.head.remote(frame.headYaw(), frame.headPitch());
         } else {
             Vec3 correction = state.correctionStep();

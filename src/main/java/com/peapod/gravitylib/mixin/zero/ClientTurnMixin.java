@@ -35,12 +35,17 @@ public abstract class ClientTurnMixin {
                 && Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
                 invert = !invert;
             }
-            q.rotateZ(invert ? -y : y);
+            q.rotateZ(invert ? -y : y).rotateX(x).normalize();
+            if (!s.canRotate(p, q)) return;
         } else {
-            q.rotateY(-y);
+            // 鼠标水平移动是偏航，对应玩家局部 Y 轴；俯仰仍需通过碰撞检查。
+            q.rotateY(-y).normalize();
+            s.recordYawInput(-y);
+            if (x != 0) {
+                Quaternionf tilted = new Quaternionf(q).rotateX(x).normalize();
+                if (s.canRotate(p, tilted)) q = tilted;
+            }
         }
-        q.rotateX(x).normalize();
-        if (!s.canRotate(p, q)) return;
         s.acceptRotation(p,q);
         p.yRotO=p.getYRot();
         p.xRotO=p.getXRot();

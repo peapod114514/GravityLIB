@@ -13,6 +13,7 @@ import org.joml.Vector3f;
 
 public final class FlightState {
     private static final int MAX_PENDING = 64;
+    private static final double FULL_TURN = 2 * Math.PI;
     public final Quaternionf rotation = new Quaternionf();
     public final CameraLook head = new CameraLook();
     public boolean initialized;
@@ -23,11 +24,12 @@ public final class FlightState {
     private DataStorage.Settings settings;
     private int outgoingSequence;
     private int lastReceivedSequence;
+    private float yawInput;
     private final ArrayDeque<Frame> input = new ArrayDeque<>();
     private final ArrayList<Prediction> predictions = new ArrayList<>();
     private Vec3 correction = Vec3.ZERO;
 
-    public record Frame(int sequence, int keys, Quaternionf rotation, float headYaw, float headPitch) {}
+    public record Frame(int sequence, int keys, Quaternionf rotation, float headYaw, float headPitch, float yawInput) {}
     private record Prediction(int sequence, Quaternionf rotation, Vec3 position, Vec3 momentum) {}
 
     private static boolean eligible(Player p) {
@@ -60,6 +62,7 @@ public final class FlightState {
         initialized = false;
         keys = 0;
         momentum = null;
+        yawInput = 0;
         rotation.identity();
         head.reset();
         input.clear();
@@ -100,6 +103,25 @@ public final class FlightState {
         return !oriented(p) || OrientedCollision.canRotate(p, q);
     }
 
+    public void recordYawInput(float radians) {
+        // 累计值按整圈折回，跳过旧输入帧时也能保留净偏航角。
+        yawInput = (float)((yawInput + (double)radians) % FULL_TURN);
+    }
+
+    public void acceptFrameRotation(Player p, Frame frame) {
+        if (!oriented(p) || canRotate(p, frame.rotation())) {
+            acceptRotation(p, frame.rotation());
+        } else {
+            // 服务器上无法挤出时，只应用真正的偏航输入，不从最终朝向猜测轴。
+            float yawDelta = (float)Math.IEEEremainder(frame.yawInput() - (double)yawInput, FULL_TURN);
+            if (yawDelta != 0) {
+                Quaternionf yawOnly = new Quaternionf(orientation(p)).rotateY(yawDelta).normalize();
+                acceptRotation(p, yawOnly);
+            }
+        }
+        yawInput = frame.yawInput();
+    }
+
     public void acceptRotation(Player p, Quaternionf q) {
         rotation.set(q);
         initialized = true;
@@ -110,14 +132,14 @@ public final class FlightState {
 
     public Frame newFrame(Player player) {
         return new Frame(++outgoingSequence, keys, oriented(player) ? new Quaternionf(orientation(player)) : vanillaOrientation(player),
-            head.yaw(0), head.pitch(0));
+            head.yaw(0), head.pitch(0), yawInput);
     }
 
-    public void enqueue(int sequence, int keys, Quaternionf rotation, float yaw, float pitch) {
+    public void enqueue(int sequence, int keys, Quaternionf rotation, float yaw, float pitch, float yawInput) {
         if (awaitingTeleport || sequence - lastReceivedSequence <= 0) return;
         lastReceivedSequence = sequence;
         if (input.size() == MAX_PENDING) input.removeFirst();
-        input.addLast(new Frame(sequence, keys, rotation, yaw, pitch));
+        input.addLast(new Frame(sequence, keys, rotation, yaw, pitch, yawInput));
     }
 
     public Frame pollFrame() { return input.pollFirst(); }
